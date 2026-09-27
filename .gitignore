@@ -1,0 +1,7 @@
+# 数据文件太大且可重新下载,见 README
+data/
+venv/
+.ipynb_checkpoints/
+__pycache__/
+.env
+_run.py
