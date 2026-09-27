@@ -119,7 +119,7 @@ def _label(spec, code):
         return 'UNSEEN'
     if spec['kind'] == 'numeric':
         lo, hi = spec['edges'][code], spec['edges'][code + 1]
-        fmt = lambda v: f'{v:,.4g}'
+        fmt = lambda v: f'{v:,.0f}' if abs(v) >= 1000 else f'{v:.4g}'
         if np.isinf(lo):
             return f'<= {fmt(hi)}'
         if np.isinf(hi):
