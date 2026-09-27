@@ -2,7 +2,7 @@
 
 第7个候选简历项目,偏金融科技/信用风控方向,跟已有的推荐系统、欺诈检测、RAG项目形成不同的技能角度。
 
-**状态:阶段 0(环境搭建)已完成。**
+**状态:阶段 1(数据理解与违约定义)已完成。**
 
 ## 数据获取(data/ 不入库,按下面步骤重新下载)
 
@@ -17,7 +17,9 @@ curl -L -o accepted_2007_to_2018Q4.csv.gz "https://www.kaggle.com/api/v1/dataset
 curl -L -o LCDataDictionary.xlsx "https://www.kaggle.com/api/v1/datasets/download/adarshsng/lending-club-loan-data-csv/LCDataDictionary.xlsx"
 ```
 
-pandas 可以直接读 `.csv.gz`,不需要先解压。
+pandas 可以直接读 `.csv.gz`,不需要先解压。但读这个文件请用 `pyarrow.csv.read_csv`(约 5 秒),pandas 默认引擎 10 分钟以上都读不完。
+
+运行 `notebooks/01_data_understanding.ipynb` 会生成 `data/loans_matured.parquet`,后续阶段都从它读。
 
 ## 环境
 
@@ -63,3 +65,12 @@ P2P借贷平台的信用风险预测:给定一笔贷款申请的信息,预测这
 ## 协作约定
 
 新对话建议加载 `repro-ds-resume-project` skill(已保存在 `~/.claude/skills/`),里面有这几个项目共同踩过的坑和约定的工作方式(文件夹规范、git分stage提交、Windows/Jupyter踩坑记录、诚实报告复现结果等),不用重新摸索一遍。
+
+## 结果
+
+### 阶段 1:违约定义
+
+- **标签**:Charged Off / Default → 1;Fully Paid → 0;Current、宽限期、Late 等结局未知的排除;2007–2010 年按旧授信政策放出的贷款("Does not meet the credit policy")排除。
+- **只用已到期批次**:放款月份 + 期限 ≤ 2019-03(数据快照)。原因是违约比结清来得早(36 期贷款核销中位数约 14 个月、结清约 22 个月),如果把没到期批次里"已有结局"的贷款也拿来用,坏样本会被系统性地多选进来,例如 2016–2017 年 36 期贷款的表观核销率约 20%,已到期批次只有 12%–16%。
+- **最终样本**:776,277 笔,违约 117,611 笔,违约率 **15.15%**。
+- 即使在已到期批次里,36 期贷款的违约率也逐年上升(2013 年 12.3% → 2015 年 14.9%),所以后续会按时间切分训练集和测试集。
