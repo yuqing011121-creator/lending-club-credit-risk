@@ -20,6 +20,22 @@
 
 **主要局限**:只有已放款的贷款,没有被拒申请人的结局;验证集和 OOT 全部是 36 期贷款;成本是假设值,不是真实财务数据。详见[局限](#局限)。
 
+## 成果图
+
+**同样的通过率下,LightGBM 批准的客群坏账率最低**(OOT 测试集)
+
+![通过率与坏账率](images/approval_vs_bad_rate.png)
+
+**通过率约 60% 时利润最高,验证集上选的线在 OOT 上依然有效**(假设每 1 美元放款成本 0.08)
+
+![利润与通过率](images/profit_vs_approval.png)
+
+**剔除平台评级后,LightGBM 仍优于平台评级基线,评分卡则略低**(验证集,横轴从 0.2 开始)
+
+![各模型 KS 对比](images/ks_comparison.png)
+
+图中的 "LC" 指 Lending Club 的平台评级。图片直接取自 notebook 05、06 的输出。
+
 ## 目录结构
 
 | 路径 | 内容 |
@@ -33,6 +49,7 @@
 | `notebooks/06_evaluation_strategy.ipynb` | OOT 评估、PSI、审批线与敏感性分析 |
 | `src/woe.py`、`src/metrics.py` | 手写 WOE 分箱;KS / AUC / PSI |
 | `reports/` | 字段审查表、分箱表、评分卡和各阶段指标 |
+| `images/` | README 用到的成果图 |
 | `data/` | 不入库,按下面的步骤下载或生成 |
 
 ## 复现步骤
